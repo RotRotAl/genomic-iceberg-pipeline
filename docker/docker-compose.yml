@@ -1,0 +1,106 @@
+services:
+  trino:
+    networks:
+      - trino-net
+    ports:
+      - "8080:8080"
+    image: "trinodb/trino:476"
+    environment:
+      CATALOG_MANAGEMENT: dynamic
+      TRINO_HISTORY_FILE: /etc/trino/history-server/history.text
+    volumes:
+      - ./etc:/etc/trino
+
+  postgres:
+    networks:
+      - trino-net
+    hostname: postgres
+    ports:
+      - "5432:5432"
+    image: postgres:16
+    container_name: postgres
+    environment:
+      POSTGRES_USER: trino-compose
+      POSTGRES_PASSWORD: trino-compose
+      POSTGRES_DB: metastore
+
+
+  minio:
+    networks:
+      - trino-net
+    hostname: minio
+    image: 'minio/minio'
+    container_name: minio
+    ports:
+      - '9000:9000'
+      - '9001:9001'
+    environment:
+      MINIO_ACCESS_KEY: minio
+      MINIO_SECRET_KEY: minio123
+      AWS_REGION: us-east-1
+    command: server /data --console-address ":9001"
+
+  mc-job:
+    networks:
+      - trino-net
+    image: 'minio/minio'
+    entrypoint: |
+      /bin/bash -c "
+      sleep 5;
+      /usr/bin/mc config --quiet host add myminio http://minio:9000 minio minio123;
+      /usr/bin/mc mb --quiet myminio/raw
+      /usr/bin/mc mb --quiet myminio/archive
+      /usr/bin/mc mb --quiet myminio/silver
+      /usr/bin/mc mb --quiet myminio/bronze
+      /usr/bin/mc mb --quiet myminio/gold
+      "
+    depends_on:
+      - minio
+
+postgres-iceberg:
+    hostname: postgres-iceberg
+    networks:
+      - trino-net
+    ports:
+      - 5433:5432
+    image: postgres:16
+    container_name: postgres-iceberg
+    environment:
+      POSTGRES_USER: iceberg
+      POSTGRES_PASSWORD: iceberg
+      POSTGRES_DB: iceberg
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready", "-U", "iceberg", "-d", "iceberg"]
+      interval: 30s
+      timeout: 60s
+      retries: 5
+
+
+iceberg-rest-catalog:
+    container_name: iceberg_rest_catalog
+    hostname: iceberg-rest-catalog
+    networks:
+      - trino-net
+    image: tabulario/iceberg-rest:1.6
+    ports:
+      - 8181:8181
+    environment:
+      CATALOG_CATALOG__IMPL: org.apache.iceberg.jdbc.JdbcCatalog
+      CATALOG_JDBC_USER: iceberg
+      CATALOG_JDBC_PASSWORD: iceberg
+      CATALOG_URI: jdbc:postgresql://postgres-iceberg:5432/iceberg
+      CATALOG_IO__IMPL: org.apache.iceberg.aws.s3.S3FileIO
+      CATALOG_S3_ENDPOINT: http://minio:9000 
+      CATALOG_WAREHOUSE: s3://iceberg-catalog/
+      AWS_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: minio
+      AWS_SECRET_ACCESS_KEY: minio123
+      CATALOG_S3_PATH__STYLE__ACCESS: true
+    depends_on:
+      postgres-iceberg:
+        condition: service_healthy
+        restart: true
+
+networks:
+  trino-net:
+    driver: bridge

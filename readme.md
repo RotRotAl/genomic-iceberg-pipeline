@@ -1,4 +1,4 @@
-# Data Engineering Pipeline 
+# Data Engineering Pipeline
 
 This project implements a modern Data Lakehouse architecture, leveraging Apache Airflow for orchestration, Apache Spark for distributed data processing, and Trino for high-performance SQL analytics on genomic-scale datasets.
 
@@ -12,9 +12,9 @@ Human genetic variation is primarily driven by **Single Nucleotide Polymorphisms
 
 The **Variant Call Format (VCF)** is the standard text-based file format used in bioinformatics to store gene sequence variations. It contains:
 
-* **Metadata:** Information about the reference genome and the calling pipeline.
-* **Header:** Definitions of the variant fields (e.g., CHROM, POS, ID, REF, ALT, QUAL).
-* **Data Rows:** Detailed descriptions of every mutation (variant) found in a sample relative to a reference sequence.
+- **Metadata:** Information about the reference genome and the calling pipeline.
+- **Header:** Definitions of the variant fields (e.g., CHROM, POS, ID, REF, ALT, QUAL).
+- **Data Rows:** Detailed descriptions of every mutation (variant) found in a sample relative to a reference sequence.
 
 Processing VCF files at scale is computationally intensive, which is why this pipeline utilizes Spark to transform raw, semi-structured VCF data into structured, queryable Iceberg tables.
 
@@ -44,15 +44,16 @@ Processing VCF files at scale is computationally intensive, which is why this pi
 +----------------------------------------------------------------------------------+
 
 ```
-[for more detiles click here](./assets/architecture.png)
+
+[for more detiles click here](.\assets\full-pipline.png)
 
 ## Professional Background
 
 This architecture follows the **Data Lakehouse** paradigm, bridging the gap between Data Lakes and Data Warehouses. It ensures transactional consistency for large-scale genomic datasets while maintaining the flexibility of open file formats:
 
-* **Airflow:** Handles workflow scheduling, dependency management, and monitoring.
-* **Spark:** Acts as the compute engine, transforming raw VCF files through Bronze (Raw), Silver (Filtered/Normalized), and Gold (Analytics-ready) layers.
-* **Trino:** Provides a distributed SQL engine to query genomic variants directly from the Lakehouse.
+- **Airflow:** Handles workflow scheduling, dependency management, and monitoring.
+- **Spark:** Acts as the compute engine, transforming raw VCF files through Bronze (Raw), Silver (Filtered/Normalized), and Gold (Analytics-ready) layers.
+- **Trino:** Provides a distributed SQL engine to query genomic variants directly from the Lakehouse.
 
 ## Getting Started
 

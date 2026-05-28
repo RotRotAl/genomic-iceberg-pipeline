@@ -45,7 +45,7 @@ Processing VCF files at scale is computationally intensive, which is why this pi
 
 ```
 
-[for more detiles click here](genomic-iceberg-pipeline/assets/full-pipline.png)
+[for more detiles click here](./assets/full-pipline.png)
 
 ## Professional Background
 

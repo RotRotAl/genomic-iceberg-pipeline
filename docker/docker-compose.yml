@@ -99,7 +99,9 @@ services:
         condition: service_healthy
 
   spark-master:
-    image: spark:python3-java17
+    build:
+      context: ../spark
+      dockerfile: Dockerfile.spark
     hostname: master
     networks:
       - trino-net
@@ -112,7 +114,9 @@ services:
     command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.master.Master"]
 
   spark-worker:
-    image: spark:python3-java17
+    build:
+      context: ../spark
+      dockerfile: Dockerfile.spark
     hostname: spark-worker
     networks:
       - trino-net
@@ -151,7 +155,9 @@ services:
     restart: always
 
   airflow-init:
-    image: apache/airflow:3.2.2rc3-python3.14
+    build:
+      context: .
+      dockerfile: Dockerfile.airflow
     networks:
       - trino-net
     env_file:
@@ -169,7 +175,7 @@ services:
       AIRFLOW__API_AUTH__JWT_SECRET: ${AIRFLOW__API_AUTH__JWT_SECRET:-airflow_jwt_secret}
       AIRFLOW__API_AUTH__JWT_ISSUER: ${AIRFLOW__API_AUTH__JWT_ISSUER:-airflow}
       AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: 'true'
-      _PIP_ADDITIONAL_REQUIREMENTS: 'SQLAlchemy psycopg2-binary'
+      _PIP_ADDITIONAL_REQUIREMENTS: 'SQLAlchemy psycopg2-binary apache-airflow-providers-apache-spark'
       AIRFLOW_CONFIG: '/opt/airflow/config/airflow.cfg'
       _AIRFLOW_DB_MIGRATE: 'true'
       _AIRFLOW_WWW_USER_CREATE: 'true'
@@ -261,7 +267,9 @@ services:
         ls -la /opt/airflow/{logs,dags,plugins,config}
 
   airflow-apiserver:
-    image: apache/airflow:3.2.2rc3-python3.14
+    build:
+      context: .
+      dockerfile: Dockerfile.airflow
     networks:
       - trino-net
     env_file:
@@ -279,7 +287,7 @@ services:
       AIRFLOW__API_AUTH__JWT_SECRET: ${AIRFLOW__API_AUTH__JWT_SECRET:-airflow_jwt_secret}
       AIRFLOW__API_AUTH__JWT_ISSUER: ${AIRFLOW__API_AUTH__JWT_ISSUER:-airflow}
       AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: 'true'
-      _PIP_ADDITIONAL_REQUIREMENTS: 'SQLAlchemy psycopg2-binary'
+      _PIP_ADDITIONAL_REQUIREMENTS: 'SQLAlchemy psycopg2-binary apache-airflow-providers-apache-spark'
       AIRFLOW_CONFIG: '/opt/airflow/config/airflow.cfg'
     volumes:
       - ./dags:/opt/airflow/dags
@@ -306,7 +314,9 @@ services:
         condition: service_completed_successfully
 
   airflow-scheduler:
-    image: apache/airflow:3.2.2rc3-python3.14
+    build:
+      context: .
+      dockerfile: Dockerfile.airflow
     networks:
       - trino-net
     env_file:
@@ -324,7 +334,7 @@ services:
       AIRFLOW__API_AUTH__JWT_SECRET: ${AIRFLOW__API_AUTH__JWT_SECRET:-airflow_jwt_secret}
       AIRFLOW__API_AUTH__JWT_ISSUER: ${AIRFLOW__API_AUTH__JWT_ISSUER:-airflow}
       AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: 'true'
-      _PIP_ADDITIONAL_REQUIREMENTS: 'SQLAlchemy psycopg2-binary'
+      _PIP_ADDITIONAL_REQUIREMENTS: 'SQLAlchemy psycopg2-binary apache-airflow-providers-apache-spark'
       AIRFLOW_CONFIG: '/opt/airflow/config/airflow.cfg'
     volumes:
       - ./dags:/opt/airflow/dags
@@ -349,7 +359,9 @@ services:
         condition: service_completed_successfully
 
   airflow-dag-processor:
-    image: apache/airflow:3.2.2rc3-python3.14
+    build:
+      context: .
+      dockerfile: Dockerfile.airflow
     networks:
       - trino-net
     env_file:
@@ -392,7 +404,9 @@ services:
         condition: service_completed_successfully
 
   airflow-worker:
-    image: apache/airflow:3.2.2rc3-python3.14
+    build:
+      context: .
+      dockerfile: Dockerfile.airflow
     networks:
       - trino-net
     env_file:
@@ -410,7 +424,7 @@ services:
       AIRFLOW__API_AUTH__JWT_SECRET: ${AIRFLOW__API_AUTH__JWT_SECRET:-airflow_jwt_secret}
       AIRFLOW__API_AUTH__JWT_ISSUER: ${AIRFLOW__API_AUTH__JWT_ISSUER:-airflow}
       AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: 'true'
-      _PIP_ADDITIONAL_REQUIREMENTS: 'SQLAlchemy psycopg2-binary'
+      _PIP_ADDITIONAL_REQUIREMENTS: 'SQLAlchemy psycopg2-binary apache-airflow-providers-apache-spark'
       AIRFLOW_CONFIG: '/opt/airflow/config/airflow.cfg'
       DUMB_INIT_SETSID: "0"
     volumes:
@@ -438,7 +452,9 @@ services:
         condition: service_completed_successfully
 
   airflow-triggerer:
-    image: apache/airflow:3.2.2rc3-python3.14
+    build:
+      context: .
+      dockerfile: Dockerfile.airflow
     networks:
       - trino-net
     env_file:
@@ -456,7 +472,7 @@ services:
       AIRFLOW__API_AUTH__JWT_SECRET: ${AIRFLOW__API_AUTH__JWT_SECRET:-airflow_jwt_secret}
       AIRFLOW__API_AUTH__JWT_ISSUER: ${AIRFLOW__API_AUTH__JWT_ISSUER:-airflow}
       AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: 'true'
-      _PIP_ADDITIONAL_REQUIREMENTS: 'SQLAlchemy psycopg2-binary'
+      _PIP_ADDITIONAL_REQUIREMENTS: 'SQLAlchemy psycopg2-binary apache-airflow-providers-apache-spark'
       AIRFLOW_CONFIG: '/opt/airflow/config/airflow.cfg'
     volumes:
       - ./dags:/opt/airflow/dags
@@ -481,7 +497,9 @@ services:
         condition: service_completed_successfully
 
   airflow-cli:
-    image: apache/airflow:3.2.2rc3-python3.14
+    build:
+      context: .
+      dockerfile: Dockerfile.airflow
     networks:
       - trino-net
     env_file:
@@ -499,7 +517,7 @@ services:
       AIRFLOW__API_AUTH__JWT_SECRET: ${AIRFLOW__API_AUTH__JWT_SECRET:-airflow_jwt_secret}
       AIRFLOW__API_AUTH__JWT_ISSUER: ${AIRFLOW__API_AUTH__JWT_ISSUER:-airflow}
       AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: 'true'
-      _PIP_ADDITIONAL_REQUIREMENTS: 'SQLAlchemy psycopg2-binary'
+      _PIP_ADDITIONAL_REQUIREMENTS: 'SQLAlchemy psycopg2-binary apache-airflow-providers-apache-spark'
       AIRFLOW_CONFIG: '/opt/airflow/config/airflow.cfg'
       CONNECTION_CHECK_MAX_COUNT: "0"
     volumes:
@@ -521,7 +539,9 @@ services:
         condition: service_healthy
 
   flower:
-    image: apache/airflow:3.2.2rc3-python3.14
+    build:
+      context: .
+      dockerfile: Dockerfile.airflow
     networks:
       - trino-net
     env_file:
@@ -539,7 +559,7 @@ services:
       AIRFLOW__API_AUTH__JWT_SECRET: ${AIRFLOW__API_AUTH__JWT_SECRET:-airflow_jwt_secret}
       AIRFLOW__API_AUTH__JWT_ISSUER: ${AIRFLOW__API_AUTH__JWT_ISSUER:-airflow}
       AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: 'true'
-      _PIP_ADDITIONAL_REQUIREMENTS: 'SQLAlchemy psycopg2-binary'
+      _PIP_ADDITIONAL_REQUIREMENTS: 'SQLAlchemy psycopg2-binary apache-airflow-providers-apache-spark'
       AIRFLOW_CONFIG: '/opt/airflow/config/airflow.cfg'
     volumes:
       - ./dags:/opt/airflow/dags

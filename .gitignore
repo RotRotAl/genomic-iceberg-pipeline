@@ -225,6 +225,7 @@ __marimo__/
 *.cfg
 *.gz
 *log*.*
+latest
 
 #Spark
 *.jar

@@ -60,6 +60,7 @@ This architecture follows the **Data Lakehouse** paradigm, bridging the gap betw
 To spin up the entire environment, use Docker Compose:
 
 ```bash
+cd docker
 docker compose up -d
 
 ```

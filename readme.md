@@ -80,5 +80,3 @@ docker compose up -d
 The system and its outputs do not constitute medical, clinical, or professional advice. The author is not liable for any direct or indirect damages resulting from the use of this project. Any clinical data processing or references to medical databases (e.g., VariantDb) are for technical demonstration only and should not be used for diagnosis, treatment, or clinical decision-making.
 
 ---
-
-Would you like to add specific details regarding how the Spark transformation handles the VCF headers, or is this documentation ready for your repository?

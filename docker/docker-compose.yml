@@ -23,6 +23,8 @@ services:
       POSTGRES_USER: trino-compose
       POSTGRES_PASSWORD: trino-compose
       POSTGRES_DB: metastore
+    volumes:
+      - postgres-trino-volume:/var/lib/postgresql/data
 
   minio:
     networks:
@@ -37,22 +39,26 @@ services:
       MINIO_ACCESS_KEY: minio
       MINIO_SECRET_KEY: minio123
       AWS_REGION: us-east-1
+    volumes:
+      - minio-data-volume:/data
     command: server /data --console-address ":9001"
 
   mc-job:
     networks:
       - genomic-net
     image: 'minio/minio'
-    entrypoint: |
-      /bin/bash -c "
-      sleep 5;
-      /usr/bin/mc config --quiet host add myminio http://minio:9000 minio minio123;
-      /usr/bin/mc mb --quiet myminio/raw
-      /usr/bin/mc mb --quiet myminio/archive
-      /usr/bin/mc mb --quiet myminio/silver
-      /usr/bin/mc mb --quiet myminio/bronze
-      /usr/bin/mc mb --quiet myminio/gold
-      "
+    entrypoint: /bin/bash
+    command:
+      - -c
+      - |
+        sleep 5
+        /usr/bin/mc config --quiet host add myminio http://minio:9000 minio minio123
+        /usr/bin/mc mb --quiet myminio/genomics-data || true
+        /usr/bin/mc mb --quiet myminio/genomics-data/raw || true
+        /usr/bin/mc mb --quiet myminio/genomics-data/archive || true
+        /usr/bin/mc mb --quiet myminio/genomics-data/silver || true
+        /usr/bin/mc mb --quiet myminio/genomics-data/bronze || true
+        /usr/bin/mc mb --quiet myminio/genomics-data/gold || true
     depends_on:
       - minio
 
@@ -68,6 +74,8 @@ services:
       POSTGRES_USER: iceberg
       POSTGRES_PASSWORD: iceberg
       POSTGRES_DB: iceberg
+    volumes:
+      - postgres-iceberg-volume:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "PGUSER=iceberg PGPASSWORD=iceberg pg_isready -d iceberg"]
       interval: 30s
@@ -89,7 +97,7 @@ services:
       CATALOG_URI: jdbc:postgresql://postgres-iceberg:5432/iceberg
       CATALOG_IO__IMPL: org.apache.iceberg.aws.s3.S3FileIO
       CATALOG_S3_ENDPOINT: http://minio:9000 
-      CATALOG_WAREHOUSE: s3://iceberg-catalog/
+      CATALOG_WAREHOUSE: s3://genomics-data/
       AWS_REGION: us-east-1
       AWS_ACCESS_KEY_ID: minio
       AWS_SECRET_ACCESS_KEY: minio123

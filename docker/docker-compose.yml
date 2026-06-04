@@ -1,3 +1,5 @@
+version: '3.8'
+
 services:
   trino:
     networks:
@@ -110,7 +112,7 @@ services:
     build:
       context: ../spark
       dockerfile: Dockerfile.spark
-    hostname: master
+    hostname: spark-master
     volumes:
       - ../data-raw:/opt/spark/data-raw
     networks:
@@ -133,7 +135,7 @@ services:
     networks:
       - genomic-net
     container_name: spark-worker
-    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker", "spark://master:7077"]
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker", "spark://spark-master:7077"]
 
   postgres-airflow:
     networks:
@@ -298,7 +300,7 @@ services:
       AIRFLOW__CORE__EXECUTION_API_SERVER_URL: 'http://airflow-apiserver:8080/execution/'
       AIRFLOW__API_AUTH__JWT_SECRET: ${AIRFLOW__API_AUTH__JWT_SECRET:-airflow_jwt_secret}
       AIRFLOW__API_AUTH__JWT_ISSUER: ${AIRFLOW__API_AUTH__JWT_ISSUER:-airflow}
-      AIRFLOW_CONN_SPARK: spark://master:7077?deploy_mode=client
+      AIRFLOW_CONN_SPARK: spark://spark-master:7077?deploy_mode=client
       AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: 'true'
       _PIP_ADDITIONAL_REQUIREMENTS: ''
       AIRFLOW_CONFIG: '/opt/airflow/config/airflow.cfg'
@@ -606,7 +608,11 @@ services:
 
 volumes:
   postgres-db-volume:
+  postgres-trino-volume:
+  minio-data-volume:
+  postgres-iceberg-volume:
 
 networks:
   genomic-net:
     driver: bridge
+  

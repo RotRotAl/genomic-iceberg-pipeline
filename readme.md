@@ -57,7 +57,7 @@ This architecture follows the **Data Lakehouse** paradigm, bridging the gap betw
 
 ## Getting Started
 
-To spin up the entire environment, use Docker Compose:
+> This setup is intended for local evaluation and demos:
 
 ```bash
 cd docker

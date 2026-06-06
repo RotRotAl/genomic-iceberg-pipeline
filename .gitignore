@@ -216,3 +216,16 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+#Raw Data
+*/data-raw/*
+*.vcf
+
+#Airflow
+*.cfg
+*.gz
+*log*.*
+latest
+
+#Spark
+*.jar

@@ -220,6 +220,7 @@ __marimo__/
 #Raw Data
 */data-raw/*
 *.vcf
+*/minio-data-volume/*
 
 #Airflow
 *.cfg

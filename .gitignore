@@ -230,3 +230,6 @@ latest
 
 #Spark
 *.jar
+
+#Trino
+history.*

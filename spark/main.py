@@ -24,7 +24,6 @@ def get_spark_session() -> SparkSession:
         .config("spark.sql.catalog.iceberg.s3.endpoint", "http://minio:9000")
         .config("spark.sql.catalog.iceberg.s3.path-style-access", "true")
         .config("spark.file.transferTo", "false")
-        .config("spark.driver.memory", "512m")
         .config("spark.executor.memory", "512m")
         .config("spark.hadoop.fs.s3a.endpoint.region", "us-east-1")
         .config("spark.executor.instances", "1")

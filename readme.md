@@ -25,7 +25,7 @@ Processing VCF files at scale is computationally intensive, which is why this pi
 |                                    ORCHESTRATION (Airflow)                       |
 |  +--------------------------+    +--------------------------+    +------------+  |
 |  |       BRONZE DAG         |    |        SILVER DAG        |    | CATCHUP DAG|  |
-|  |  [SparkSubmitOperator]   | -> |  [SparkSubmitOperator]   | -> |  [Sensor]  |  |
+|  |    [Spark-DockerOperator]     | -> |    [Spark-DockerOperator]     | -> |  [Sensor]  |  |
 |  |      |         |         |    |      |         |         |    |     |      |  |
 |  +------+---------+---------+    +------+---------+---------+    +-----+------+  |
 |         |         |                     |         |                      |       |
@@ -64,6 +64,15 @@ cd docker
 docker compose up -d
 
 ```
+
+Airflow launches Spark driver jobs in separate, memory-limited Docker
+containers; the Celery worker only orchestrates the job. The worker therefore
+mounts `/var/run/docker.sock`, which grants it control over the host Docker
+daemon. Use this configuration only on a trusted local machine. On Linux, set
+`DOCKER_GID` to the group ID that owns the Docker socket if it is not `999`.
+Airflow service memory limits are configured in `docker/docker-compose.yml`;
+the Spark job driver's limit and JVM memory are configured in
+`docker/dags/base_dag.py`.
 
 ## Data Layers
 

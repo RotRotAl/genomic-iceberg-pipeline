@@ -1,5 +1,4 @@
 from pyspark.sql import DataFrame, SparkSession
-
 from vcf_io.vcf_read import read_vcf
 from vcf_io.vcf_write import vcf_write
 

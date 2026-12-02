@@ -24,9 +24,11 @@ def get_spark_session() -> SparkSession:
         .config("spark.sql.catalog.iceberg.s3.endpoint", "http://minio:9000")
         .config("spark.sql.catalog.iceberg.s3.path-style-access", "true")
         .config("spark.file.transferTo", "false")
-        .config("spark.executor.memory", "2g")
-        .config("sspark.hadoop.fs.s3a.endpoint.region", "us-east-1")
-        .config("spark.executor.instances ", "2")
+        .config("spark.driver.memory", "512m")
+        .config("spark.executor.memory", "512m")
+        .config("spark.hadoop.fs.s3a.endpoint.region", "us-east-1")
+        .config("spark.executor.instances", "1")
+        .master("spark://spark-master:7077")
         .getOrCreate()
     )
 
@@ -35,7 +37,7 @@ def main() -> None:
     spark: SparkSession = get_spark_session()
     vcf_df: DataFrame = read_vcf(
         spark,
-        "s3a://genomics-data/raw/*.vcf",
+        "s3a://genomics-data/raw",
     )
     vcf_df.show(5)
     vcf_write(table="iceberg.bronze.vcf_bronze", vcf_df=vcf_df, partition_key="chrom")

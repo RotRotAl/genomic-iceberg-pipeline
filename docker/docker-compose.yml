@@ -119,6 +119,8 @@ services:
       - genomic-net
     environment:
       - SPARK_MASTER_WEBUI_PORT=4000
+      - SPARK_DAEMON_MEMORY=512m
+    mem_limit: 1g
     ports:
       - "7077:7077"
       - "4000:4000"
@@ -135,6 +137,11 @@ services:
       - ../data-raw:/opt/spark/data-raw
     networks:
       - genomic-net
+    environment:
+      - SPARK_WORKER_MEMORY=1g
+      - SPARK_WORKER_CORES=1
+      - SPARK_DAEMON_MEMORY=512m
+    mem_limit: 1.5g
     container_name: spark-worker
     command:
       [

@@ -343,7 +343,7 @@ services:
       AIRFLOW__CORE__EXECUTION_API_SERVER_URL: "http://airflow-apiserver:8080/execution/"
       AIRFLOW__API_AUTH__JWT_SECRET: ${AIRFLOW__API_AUTH__JWT_SECRET:-airflow_jwt_secret}
       AIRFLOW__API_AUTH__JWT_ISSUER: ${AIRFLOW__API_AUTH__JWT_ISSUER:-airflow}
-      AIRFLOW__WEBSERVER__WORKERS: "2"
+      AIRFLOW__WEBSERVER__WORKERS: "1"
 
       AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: "true"
       AIRFLOW__SCHEDULER__STANDALONE_DAG_PROCESSOR: "true"
@@ -372,6 +372,7 @@ services:
         condition: service_healthy
       postgres-airflow:
         condition: service_healthy
+        restart: true
       airflow-init:
         condition: service_completed_successfully
 
@@ -421,6 +422,7 @@ services:
         condition: service_healthy
       postgres-airflow:
         condition: service_healthy
+        restart: true
       airflow-init:
         condition: service_completed_successfully
 
@@ -474,6 +476,7 @@ services:
         condition: service_healthy
       postgres-airflow:
         condition: service_healthy
+        restart: true
       airflow-init:
         condition: service_completed_successfully
 
@@ -496,7 +499,7 @@ services:
       AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
       AIRFLOW__SCHEDULER__STANDALONE_DAG_PROCESSOR: "true"
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
-      AIRFLOW__CELERY__WORKER_CONCURRENCY: "2"
+      AIRFLOW__CELERY__WORKER_CONCURRENCY: "1"
       AIRFLOW__CORE__EXECUTION_API_SERVER_URL: "http://airflow-apiserver:8080/execution/"
       AIRFLOW__API_AUTH__JWT_SECRET: ${AIRFLOW__API_AUTH__JWT_SECRET:-airflow_jwt_secret}
       AIRFLOW__API_AUTH__JWT_ISSUER: ${AIRFLOW__API_AUTH__JWT_ISSUER:-airflow}
@@ -531,6 +534,7 @@ services:
         condition: service_healthy
       postgres-airflow:
         condition: service_healthy
+        restart: true
       airflow-apiserver:
         condition: service_healthy
       spark-worker:
@@ -587,6 +591,7 @@ services:
         condition: service_healthy
       postgres-airflow:
         condition: service_healthy
+        restart: true
       airflow-init:
         condition: service_completed_successfully
 
@@ -684,6 +689,7 @@ services:
         condition: service_healthy
       postgres-airflow:
         condition: service_healthy
+        restart: true
       airflow-init:
         condition: service_completed_successfully
 

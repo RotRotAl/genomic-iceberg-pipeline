@@ -1,13 +1,9 @@
-<<<<<<< HEAD
 x-airflow-db-pool: &airflow-db-pool
   AIRFLOW__DATABASE__SQL_ALCHEMY_POOL_PRE_PING: "true"
   AIRFLOW__DATABASE__SQL_ALCHEMY_POOL_RECYCLE: "1800"
   AIRFLOW__DATABASE__SQL_ALCHEMY_POOL_SIZE: "5"
   AIRFLOW__DATABASE__SQL_ALCHEMY_MAX_OVERFLOW: "5"
   AIRFLOW__DATABASE__SQL_ALCHEMY_RECONNECT_TIMEOUT: "300"
-=======
-version: "3.8"
->>>>>>> 776bc35060d7b87405fc3cd45c61f66ad8ad937e
 
 services:
   trino:
@@ -41,12 +37,8 @@ services:
     networks:
       - genomic-net
     hostname: minio
-<<<<<<< HEAD
     restart: unless-stopped
     image: "minio/minio:RELEASE.2025-01-18T00-31-37Z"
-=======
-    image: "minio/minio"
->>>>>>> 776bc35060d7b87405fc3cd45c61f66ad8ad937e
     container_name: minio
     ports:
       - "9000:9000"
@@ -56,21 +48,13 @@ services:
       MINIO_SECRET_KEY: minio123
       AWS_REGION: us-east-1
     volumes:
-<<<<<<< HEAD
       - ./minio-data-volume:/data
-=======
-      - minio-data-volume:/data
->>>>>>> 776bc35060d7b87405fc3cd45c61f66ad8ad937e
     command: server /data --console-address ":9001"
 
   mc-job:
     networks:
       - genomic-net
-<<<<<<< HEAD
     image: "minio/minio:RELEASE.2025-01-18T00-31-37Z"
-=======
-    image: "minio/minio"
->>>>>>> 776bc35060d7b87405fc3cd45c61f66ad8ad937e
     entrypoint: /bin/bash
     command:
       - -c
@@ -108,11 +92,7 @@ services:
       retries: 5
 
   iceberg-rest-catalog:
-<<<<<<< HEAD
     container_name: iceberg-rest-catalog
-=======
-    container_name: iceberg_rest_catalog
->>>>>>> 776bc35060d7b87405fc3cd45c61f66ad8ad937e
     hostname: iceberg-rest-catalog
     networks:
       - genomic-net
@@ -136,10 +116,7 @@ services:
         condition: service_healthy
 
   spark-master:
-<<<<<<< HEAD
     image: genomic-spark:local
-=======
->>>>>>> 776bc35060d7b87405fc3cd45c61f66ad8ad937e
     build:
       context: ../spark
       dockerfile: Dockerfile.spark
@@ -150,22 +127,18 @@ services:
       - genomic-net
     environment:
       - SPARK_MASTER_WEBUI_PORT=4000
-<<<<<<< HEAD
       - SPARK_DAEMON_MEMORY=512m
       - AWS_REGION=us-east-1
       - AWS_DEFAULT_REGION=us-east-1
       - AWS_ACCESS_KEY_ID=minio
       - AWS_SECRET_ACCESS_KEY=minio123
     mem_limit: 768m
-=======
->>>>>>> 776bc35060d7b87405fc3cd45c61f66ad8ad937e
     ports:
       - "7077:7077"
       - "4000:4000"
     container_name: spark-master
     command:
       ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.master.Master"]
-<<<<<<< HEAD
     healthcheck:
       test: ["CMD-SHELL", "curl --fail http://localhost:4000/ > /dev/null"]
       interval: 10s
@@ -175,10 +148,6 @@ services:
 
   spark-worker:
     image: genomic-spark:local
-=======
-
-  spark-worker:
->>>>>>> 776bc35060d7b87405fc3cd45c61f66ad8ad937e
     build:
       context: ../spark
       dockerfile: Dockerfile.spark
@@ -187,7 +156,6 @@ services:
       - ../data-raw:/opt/spark/data-raw
     networks:
       - genomic-net
-<<<<<<< HEAD
     environment:
       - SPARK_WORKER_MEMORY=1g
       - SPARK_WORKER_CORES=1
@@ -197,8 +165,6 @@ services:
       - AWS_ACCESS_KEY_ID=minio
       - AWS_SECRET_ACCESS_KEY=minio123
     mem_limit: 1.5g
-=======
->>>>>>> 776bc35060d7b87405fc3cd45c61f66ad8ad937e
     container_name: spark-worker
     command:
       [
@@ -206,7 +172,6 @@ services:
         "org.apache.spark.deploy.worker.Worker",
         "spark://spark-master:7077",
       ]
-<<<<<<< HEAD
     depends_on:
       spark-master:
         condition: service_healthy
@@ -219,10 +184,6 @@ services:
 
   postgres-airflow:
     hostname: postgres-airflow
-=======
-
-  postgres-airflow:
->>>>>>> 776bc35060d7b87405fc3cd45c61f66ad8ad937e
     networks:
       - genomic-net
     image: postgres:16
@@ -232,7 +193,6 @@ services:
       POSTGRES_DB: airflow
     volumes:
       - postgres-db-volume:/var/lib/postgresql/data
-<<<<<<< HEAD
     mem_limit: 512m
     healthcheck:
       test: ["CMD", "pg_isready", "-U", "airflow"]
@@ -240,13 +200,6 @@ services:
       timeout: 5s
       retries: 10
       start_period: 30s
-=======
-    healthcheck:
-      test: ["CMD", "pg_isready", "-U", "airflow"]
-      interval: 10s
-      retries: 5
-      start_period: 5s
->>>>>>> 776bc35060d7b87405fc3cd45c61f66ad8ad937e
     restart: always
 
   redis:
@@ -272,10 +225,7 @@ services:
     env_file:
       - ${ENV_FILE_PATH:-.env}
     environment:
-<<<<<<< HEAD
       <<: *airflow-db-pool
-=======
->>>>>>> 776bc35060d7b87405fc3cd45c61f66ad8ad937e
       AIRFLOW__CORE__EXECUTOR: CeleryExecutor
       AIRFLOW__CORE__AUTH_MANAGER: airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres-airflow/airflow
@@ -300,10 +250,7 @@ services:
       - ./config:/opt/airflow/config
       - ./plugins:/opt/airflow/plugins
     user: "0:0"
-<<<<<<< HEAD
     mem_limit: 512m
-=======
->>>>>>> 776bc35060d7b87405fc3cd45c61f66ad8ad937e
     entrypoint: /bin/bash
     command:
       - -c
@@ -392,10 +339,7 @@ services:
     env_file:
       - ${ENV_FILE_PATH:-.env}
     environment:
-<<<<<<< HEAD
       <<: *airflow-db-pool
-=======
->>>>>>> 776bc35060d7b87405fc3cd45c61f66ad8ad937e
       AIRFLOW__CORE__EXECUTOR: CeleryExecutor
       AIRFLOW__CORE__AUTH_MANAGER: airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres-airflow/airflow
@@ -407,10 +351,7 @@ services:
       AIRFLOW__CORE__EXECUTION_API_SERVER_URL: "http://airflow-apiserver:8080/execution/"
       AIRFLOW__API_AUTH__JWT_SECRET: ${AIRFLOW__API_AUTH__JWT_SECRET:-airflow_jwt_secret}
       AIRFLOW__API_AUTH__JWT_ISSUER: ${AIRFLOW__API_AUTH__JWT_ISSUER:-airflow}
-<<<<<<< HEAD
       AIRFLOW__WEBSERVER__WORKERS: "1"
-=======
->>>>>>> 776bc35060d7b87405fc3cd45c61f66ad8ad937e
 
       AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: "true"
       AIRFLOW__SCHEDULER__STANDALONE_DAG_PROCESSOR: "true"
@@ -422,20 +363,13 @@ services:
       - ./config:/opt/airflow/config
       - ./plugins:/opt/airflow/plugins
     user: "${AIRFLOW_UID:-50000}:0"
-<<<<<<< HEAD
     mem_limit: 768m
-=======
->>>>>>> 776bc35060d7b87405fc3cd45c61f66ad8ad937e
     command: webserver
     ports:
       - "8080:8080"
     healthcheck:
       test:
-<<<<<<< HEAD
         ["CMD", "curl", "--fail", "http://localhost:8080/health"]
-=======
-        ["CMD", "curl", "--fail", "http://localhost:8080/api/v2/monitor/health"]
->>>>>>> 776bc35060d7b87405fc3cd45c61f66ad8ad937e
       interval: 30s
       timeout: 10s
       retries: 5
@@ -446,10 +380,7 @@ services:
         condition: service_healthy
       postgres-airflow:
         condition: service_healthy
-<<<<<<< HEAD
         restart: true
-=======
->>>>>>> 776bc35060d7b87405fc3cd45c61f66ad8ad937e
       airflow-init:
         condition: service_completed_successfully
 
@@ -462,10 +393,7 @@ services:
     env_file:
       - ${ENV_FILE_PATH:-.env}
     environment:
-<<<<<<< HEAD
       <<: *airflow-db-pool
-=======
->>>>>>> 776bc35060d7b87405fc3cd45c61f66ad8ad937e
       AIRFLOW__CORE__EXECUTOR: CeleryExecutor
       AIRFLOW__CORE__AUTH_MANAGER: airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres-airflow/airflow
@@ -487,14 +415,8 @@ services:
       - ./logs:/opt/airflow/logs
       - ./config:/opt/airflow/config
       - ./plugins:/opt/airflow/plugins
-<<<<<<< HEAD
     user: "${AIRFLOW_UID:-50000}:0"
     mem_limit: 768m
-=======
-      - ../spark:/opt/spark
-      - ../data-raw:/opt/spark/data-raw
-    user: "${AIRFLOW_UID:-50000}:0"
->>>>>>> 776bc35060d7b87405fc3cd45c61f66ad8ad937e
     command: scheduler
     healthcheck:
       test: ["CMD", "curl", "--fail", "http://localhost:8974/health"]
@@ -508,10 +430,7 @@ services:
         condition: service_healthy
       postgres-airflow:
         condition: service_healthy
-<<<<<<< HEAD
         restart: true
-=======
->>>>>>> 776bc35060d7b87405fc3cd45c61f66ad8ad937e
       airflow-init:
         condition: service_completed_successfully
 
@@ -524,10 +443,7 @@ services:
     env_file:
       - ${ENV_FILE_PATH:-.env}
     environment:
-<<<<<<< HEAD
       <<: *airflow-db-pool
-=======
->>>>>>> 776bc35060d7b87405fc3cd45c61f66ad8ad937e
       AIRFLOW__CORE__EXECUTOR: CeleryExecutor
 
       AIRFLOW__CORE__AUTH_MANAGER: airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager
@@ -550,10 +466,7 @@ services:
       - ./config:/opt/airflow/config
       - ./plugins:/opt/airflow/plugins
     user: "${AIRFLOW_UID:-50000}:0"
-<<<<<<< HEAD
     mem_limit: 512m
-=======
->>>>>>> 776bc35060d7b87405fc3cd45c61f66ad8ad937e
     command: dag-processor
     healthcheck:
       test:
@@ -571,10 +484,7 @@ services:
         condition: service_healthy
       postgres-airflow:
         condition: service_healthy
-<<<<<<< HEAD
         restart: true
-=======
->>>>>>> 776bc35060d7b87405fc3cd45c61f66ad8ad937e
       airflow-init:
         condition: service_completed_successfully
 
@@ -582,19 +492,13 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.airflow
-<<<<<<< HEAD
     hostname: airflow-worker
-=======
->>>>>>> 776bc35060d7b87405fc3cd45c61f66ad8ad937e
     networks:
       - genomic-net
     env_file:
       - ${ENV_FILE_PATH:-.env}
     environment:
-<<<<<<< HEAD
       <<: *airflow-db-pool
-=======
->>>>>>> 776bc35060d7b87405fc3cd45c61f66ad8ad937e
       AIRFLOW__CORE__EXECUTOR: CeleryExecutor
       AIRFLOW__CORE__AUTH_MANAGER: airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres-airflow/airflow
@@ -604,10 +508,7 @@ services:
       AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
       AIRFLOW__SCHEDULER__STANDALONE_DAG_PROCESSOR: "true"
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
-<<<<<<< HEAD
       AIRFLOW__CELERY__WORKER_CONCURRENCY: "1"
-=======
->>>>>>> 776bc35060d7b87405fc3cd45c61f66ad8ad937e
       AIRFLOW__CORE__EXECUTION_API_SERVER_URL: "http://airflow-apiserver:8080/execution/"
       AIRFLOW__API_AUTH__JWT_SECRET: ${AIRFLOW__API_AUTH__JWT_SECRET:-airflow_jwt_secret}
       AIRFLOW__API_AUTH__JWT_ISSUER: ${AIRFLOW__API_AUTH__JWT_ISSUER:-airflow}
@@ -620,17 +521,11 @@ services:
       - ./logs:/opt/airflow/logs
       - ./config:/opt/airflow/config
       - ./plugins:/opt/airflow/plugins
-<<<<<<< HEAD
       - /var/run/docker.sock:/var/run/docker.sock
     user: "${AIRFLOW_UID:-50000}:0"
     group_add:
       - "${DOCKER_GID:-999}"
     mem_limit: 768m
-=======
-      - ../spark:/opt/spark
-      - ../data-raw:/opt/spark/data-raw
-    user: "${AIRFLOW_UID:-50000}:0"
->>>>>>> 776bc35060d7b87405fc3cd45c61f66ad8ad937e
     command: celery worker
     healthcheck:
       test:
@@ -638,33 +533,21 @@ services:
           "CMD-SHELL",
           'celery --app airflow.providers.celery.executors.celery_executor.app inspect ping -d "celery@$${HOSTNAME}" || celery --app airflow.executors.celery_executor.app inspect ping -d "celery@$${HOSTNAME}"',
         ]
-<<<<<<< HEAD
       interval: 10s
       timeout: 20s
       retries: 1000
       start_period: 10s
-=======
-      interval: 30s
-      timeout: 20s
-      retries: 10
-      start_period: 40s
->>>>>>> 776bc35060d7b87405fc3cd45c61f66ad8ad937e
     restart: always
     depends_on:
       redis:
         condition: service_healthy
       postgres-airflow:
         condition: service_healthy
-<<<<<<< HEAD
         restart: true
       airflow-apiserver:
         condition: service_healthy
       spark-worker:
         condition: service_healthy
-=======
-      airflow-apiserver:
-        condition: service_healthy
->>>>>>> 776bc35060d7b87405fc3cd45c61f66ad8ad937e
       airflow-init:
         condition: service_completed_successfully
 
@@ -677,10 +560,7 @@ services:
     env_file:
       - ${ENV_FILE_PATH:-.env}
     environment:
-<<<<<<< HEAD
       <<: *airflow-db-pool
-=======
->>>>>>> 776bc35060d7b87405fc3cd45c61f66ad8ad937e
       AIRFLOW__CORE__EXECUTOR: CeleryExecutor
       AIRFLOW__CORE__AUTH_MANAGER: airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres-airflow/airflow
@@ -702,10 +582,7 @@ services:
       - ./config:/opt/airflow/config
       - ./plugins:/opt/airflow/plugins
     user: "${AIRFLOW_UID:-50000}:0"
-<<<<<<< HEAD
     mem_limit: 512m
-=======
->>>>>>> 776bc35060d7b87405fc3cd45c61f66ad8ad937e
     command: triggerer
     healthcheck:
       test:
@@ -723,10 +600,7 @@ services:
         condition: service_healthy
       postgres-airflow:
         condition: service_healthy
-<<<<<<< HEAD
         restart: true
-=======
->>>>>>> 776bc35060d7b87405fc3cd45c61f66ad8ad937e
       airflow-init:
         condition: service_completed_successfully
 
@@ -739,10 +613,7 @@ services:
     env_file:
       - ${ENV_FILE_PATH:-.env}
     environment:
-<<<<<<< HEAD
       <<: *airflow-db-pool
-=======
->>>>>>> 776bc35060d7b87405fc3cd45c61f66ad8ad937e
       AIRFLOW__CORE__EXECUTOR: CeleryExecutor
       AIRFLOW__CORE__AUTH_MANAGER: airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres-airflow/airflow
@@ -765,10 +636,7 @@ services:
       - ./config:/opt/airflow/config
       - ./plugins:/opt/airflow/plugins
     user: "${AIRFLOW_UID:-50000}:0"
-<<<<<<< HEAD
     mem_limit: 512m
-=======
->>>>>>> 776bc35060d7b87405fc3cd45c61f66ad8ad937e
     profiles:
       - debug
     command:
@@ -790,10 +658,7 @@ services:
     env_file:
       - ${ENV_FILE_PATH:-.env}
     environment:
-<<<<<<< HEAD
       <<: *airflow-db-pool
-=======
->>>>>>> 776bc35060d7b87405fc3cd45c61f66ad8ad937e
       AIRFLOW__CORE__EXECUTOR: CeleryExecutor
       AIRFLOW__CORE__AUTH_MANAGER: airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres-airflow/airflow
@@ -815,10 +680,7 @@ services:
       - ./config:/opt/airflow/config
       - ./plugins:/opt/airflow/plugins
     user: "${AIRFLOW_UID:-50000}:0"
-<<<<<<< HEAD
     mem_limit: 512m
-=======
->>>>>>> 776bc35060d7b87405fc3cd45c61f66ad8ad937e
     command: celery flower
     profiles:
       - flower
@@ -836,10 +698,7 @@ services:
         condition: service_healthy
       postgres-airflow:
         condition: service_healthy
-<<<<<<< HEAD
         restart: true
-=======
->>>>>>> 776bc35060d7b87405fc3cd45c61f66ad8ad937e
       airflow-init:
         condition: service_completed_successfully
 
@@ -851,8 +710,5 @@ volumes:
 
 networks:
   genomic-net:
-<<<<<<< HEAD
     name: genomic-net
-=======
->>>>>>> 776bc35060d7b87405fc3cd45c61f66ad8ad937e
     driver: bridge

@@ -128,6 +128,10 @@ services:
     environment:
       - SPARK_MASTER_WEBUI_PORT=4000
       - SPARK_DAEMON_MEMORY=512m
+      - AWS_REGION=us-east-1
+      - AWS_DEFAULT_REGION=us-east-1
+      - AWS_ACCESS_KEY_ID=minio
+      - AWS_SECRET_ACCESS_KEY=minio123
     mem_limit: 768m
     ports:
       - "7077:7077"
@@ -136,7 +140,7 @@ services:
     command:
       ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.master.Master"]
     healthcheck:
-      test: ["CMD-SHELL", "bash -c '</dev/tcp/localhost/7077'"]
+      test: ["CMD-SHELL", "curl --fail http://localhost:4000/ > /dev/null"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -156,6 +160,10 @@ services:
       - SPARK_WORKER_MEMORY=1g
       - SPARK_WORKER_CORES=1
       - SPARK_DAEMON_MEMORY=512m
+      - AWS_REGION=us-east-1
+      - AWS_DEFAULT_REGION=us-east-1
+      - AWS_ACCESS_KEY_ID=minio
+      - AWS_SECRET_ACCESS_KEY=minio123
     mem_limit: 1.5g
     container_name: spark-worker
     command:

@@ -42,6 +42,12 @@ spark_job = DockerOperator(
     mem_limit="1536m",
     auto_remove="success",
     mount_tmp_dir=False,
+    environment={
+        "AWS_REGION": "us-east-1",
+        "AWS_DEFAULT_REGION": "us-east-1",
+        "AWS_ACCESS_KEY_ID": "minio",
+        "AWS_SECRET_ACCESS_KEY": "minio123",
+    },
     execution_timeout=timedelta(hours=2),
     dag=basic_dag,
 )

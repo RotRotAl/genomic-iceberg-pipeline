@@ -484,6 +484,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.airflow
+    hostname: airflow-worker
     networks:
       - genomic-net
     env_file:

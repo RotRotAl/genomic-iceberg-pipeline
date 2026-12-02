@@ -1,7 +1,6 @@
+from config.vars import COLS, COMMENT_CHAR, SEP
 from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql.functions import col, input_file_name, split
-
-from config.vars import COLS, COMMENT_CHAR, SEP
 
 
 def read_vcf(spark: SparkSession, vcf_path: str) -> DataFrame:

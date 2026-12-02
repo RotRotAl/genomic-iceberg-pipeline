@@ -1,9 +1,16 @@
+<<<<<<< HEAD
 from datetime import timedelta
 
 from airflow.utils.dates import days_ago
 
 from airflow import DAG
 from airflow.providers.docker.operators.docker import DockerOperator
+=======
+from airflow.utils.dates import days_ago
+
+from airflow import DAG
+from airflow.providers.apache.spark.operators.spark_submit import SparkSubmitOperator
+>>>>>>> 776bc35060d7b87405fc3cd45c61f66ad8ad937e
 
 basic_dag = DAG(
     dag_id="basic-spark-dag",
@@ -12,6 +19,7 @@ basic_dag = DAG(
     catchup=False,
 )
 
+<<<<<<< HEAD
 spark_job = DockerOperator(
     task_id="spark_job",
     image="genomic-spark:local",
@@ -49,5 +57,12 @@ spark_job = DockerOperator(
         "AWS_SECRET_ACCESS_KEY": "minio123",
     },
     execution_timeout=timedelta(hours=2),
+=======
+spark_job = SparkSubmitOperator(
+    task_id="spark_job",
+    conn_id="spark",
+    name="spark",
+    application="/opt/spark/main.py",
+>>>>>>> 776bc35060d7b87405fc3cd45c61f66ad8ad937e
     dag=basic_dag,
 )

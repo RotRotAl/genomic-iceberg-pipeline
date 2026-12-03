@@ -2,6 +2,8 @@
 
 This project implements a modern Data Lakehouse architecture, leveraging Apache Airflow for orchestration, Apache Spark for distributed data processing, and Trino for high-performance SQL analytics on genomic-scale datasets.
 
+> **Implementation status:** So far, only the Bronze data layer and the supporting infrastructure have been implemented. The Bronze pipeline reads raw VCF files, parses them with Spark, and writes the parsed variant records into an Apache Iceberg table. The local infrastructure provides the orchestration, compute, storage, and catalog services needed to run it. Silver and Gold processing remain planned and are not yet implemented.
+
 ## Biological & Technical Context
 
 ### Human Genetic Variation

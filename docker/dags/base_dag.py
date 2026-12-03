@@ -3,12 +3,6 @@ from datetime import timedelta
 from airflow import DAG
 from airflow.providers.docker.operators.docker import DockerOperator
 from airflow.utils.dates import days_ago
-from datetime import timedelta
-
-from airflow.utils.dates import days_ago
-
-from airflow import DAG
-from airflow.providers.docker.operators.docker import DockerOperator
 
 basic_dag = DAG(
     dag_id="basic-spark-dag",
@@ -92,4 +86,5 @@ spark_job = DockerOperator(
     },
     execution_timeout=timedelta(hours=2),
     dag=basic_dag,
+)
 )

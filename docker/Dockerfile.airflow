@@ -1,21 +1,6 @@
 FROM apache/airflow:2.10.5-python3.11
-<<<<<<< HEAD
 USER airflow
 RUN pip install --no-cache-dir \
     --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-2.10.5/constraints-3.11.txt" \
     apache-airflow-providers-docker==4.0.0 \
     psycopg2-binary
-=======
-USER root
-RUN apt-get update \
-  && apt-get install -y --no-install-recommends \
-         openjdk-17-jre-headless \
-  && apt-get autoremove -yqq --purge \
-  && apt-get clean \
-  && rm -rf /var/lib/apt/lists/*
-USER airflow
-ENV JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
-RUN pip install --upgrade pip
-RUN pip install --no-cache-dir apache-airflow-providers-apache-spark==4.1.3 \
-psycopg2-binary
->>>>>>> 776bc35060d7b87405fc3cd45c61f66ad8ad937e

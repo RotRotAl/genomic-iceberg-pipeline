@@ -7,6 +7,16 @@ def read_vcf(spark: SparkSession, vcf_path: str) -> DataFrame:
     return prepare_data(spark.read.text(vcf_path).withColumn("file_path", input_file_name()))
 
 
+def read_iceberg(spark: SparkSession, table_name: str, partition_key: str) -> DataFrame:
+    return (
+        prepare_data(spark.read.format("iceberg")(table_name))
+        .partitionedBy(col=partition_key)
+        .tableProperty("format-version", "2")
+        .tableProperty("write.format.default", "parquet")
+        .tableProperty("write.parquet.compression-codec", "zstd")
+    )
+
+
 def prepare_data(vcf_df: DataFrame) -> DataFrame:
     vcf_df = vcf_df.filter(~col("value").startswith(COMMENT_CHAR))
     vcf_split = vcf_df.withColumn("cols", split(col("value"), SEP))
